@@ -1,0 +1,57 @@
+Hazme un mod de Claude Code llamado «reloj-cache».
+
+EL TRABAJO
+1. Después de cada respuesta de Claude, muestra encima del prompt una cuenta atrás:
+   cuánto falta para que caduque la caché de esta conversación, por ejemplo
+   «Caché caliente · caduca en 58:12». Cuando caduque: «Caché fría».
+   Tres estados, en la franja de encima del prompt (no en la línea de estado de abajo):
+   - caliente: rojo anaranjado, con 🔥 delante;
+   - en los últimos 15 minutos: «Caché tibia · caduca en 12:40», en ámbar, con ⚠️ delante;
+   - fría: celeste hielo, con 🧊 delante.
+   Si el mod puede elegir colores, usa esos tres y que se vea
+   bien en tema claro y oscuro. Si solo puede usar colores con nombre, elige los
+   más cercanos y dime cuáles usaste.
+2. Añade el comando /mantener-caliente. Al activarlo, unos minutos antes de que
+   caduque, el mod renueva la caché, y repite hasta que yo vuelva a escribir o hasta
+   un máximo de horas. /mantener-caliente off lo para.
+3. Añade el comando /cache-coste: cuántas renovaciones ha hecho, a qué hora, y en cada
+   una cuántos tokens salieron de la caché, cuántos se pagaron a precio normal y
+   cuántos de salida. Y el total.
+
+POR QUÉ
+Trabajo con varias sesiones de Claude Code que se quedan quietas horas. Cuando vuelvo,
+la primera respuesta relee toda la conversación a precio completo. Quiero ver cuándo
+se enfría y decidir yo si merece la pena mantenerla caliente. Tiene que ser honesto:
+lo que gasta el mod también cuenta.
+
+LAS REGLAS
+- Primero lee los tipos de mods de mi versión (la skill de mods te dice dónde están)
+  y usa solo lo que existe ahí.
+- No inventes cuánto dura la caché. Si la API del mod da la hora real de caducidad,
+  úsala. Si no, calcúlala desde la última respuesta, con la duración en una opción
+  (por defecto 60 min, porque uso una suscripción), y dime que es una estimación.
+- Mantenerla caliente es opcional: viene apagado. Nunca lo enciendas tú.
+- La renovación tiene que ser lo más barata posible y no puede añadir mensajes a la
+  conversación: repite la conversación desde la caché con una pregunta mínima
+  (en mi versión creo que es $.model.fork), sin herramientas y con una respuesta de
+  una palabra. No cambies el modelo ni el nivel de esfuerzo en esa llamada: eso
+  reescribiría la caché entera. Si la API no permite renovar así, dímelo antes de
+  escribirlo.
+- Sé honesto en cada renovación: si casi nada salió de la caché, es que ya estaba
+  fría. Entonces para las renovaciones y avísame con un mensaje en pantalla.
+- Máximo 8 horas de renovaciones por defecto, configurable.
+- Si puedes saber el tamaño de la conversación y pasa de 200.000 tokens, avísame al
+  activar /mantener-caliente: Claude Code puede compactarla sola cuando lleva una hora
+  quieta (idleCompaction), y entonces renovar no sirve de nada.
+- Si escribo algo, la cuenta se reinicia y las renovaciones automáticas se paran
+  hasta que vuelva a pedirlas.
+- No compactes ni cambies la conversación, y no hagas llamadas de red propias.
+
+TERMINADO CUANDO
+- `claude plugin validate` pasa y me explicas en 5 líneas qué eventos escucha y qué llama.
+- Hay tests con `claude plugin test` para la cuenta atrás, para el tope de horas y
+  para el caso de la caché fría (para y avisa).
+- Veo la cuenta atrás después de una respuesta.
+- /cache-coste me dice lo que gastó.
+- Que la caché siga caliente después de 70 minutos lo compruebo yo con /usage:
+  no esperes ni programes nada para verificarlo.
