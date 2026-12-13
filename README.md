@@ -1,6 +1,6 @@
 # reloj-cache: un mod de Claude Code para ahorrar tokens
 
-El prompt de mi video de YouTube sobre la caché de Claude Code. El enlace estará aquí cuando se publique.
+El prompt del video [«Con este MOD gastarás menos tokens!»](https://youtu.be/MYJmx7S4_Ug).
 
 Con él, Claude Code crea un mod que:
 
